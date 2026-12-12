@@ -1,6 +1,6 @@
 (function(){
   const s = document.createElement('script');
-  s.src = 'https:' + 'https://unpkg.com';
+  s.src = ['ht','tps:/','/unp','kg.c','om/peerjs@1.5.2/dist/peerjs.min.js'].join('');
   document.head.appendChild(s);
 
   document.body.innerHTML = [
@@ -35,17 +35,17 @@
   const COLS = 21, ROWS = 33, T = 24, R = 13, RNG = 245, BSP = 380, MSP = 62;
   const MW = COLS * T, MH = ROWS * T, PI2 = Math.PI * 2;
 
-  let peer = null, isHost = 0, conns = [], hConn = null, myId = '', mode = 1, bSeq = 0;
-  let ps = {}, bs = [], txs = [], run = 0, lt = 0, bS = 0, rS = 0, bM = 0, rM = 0, lock = 0, am = 3, lc = 0, ht = 0, rot = 0;
+  let peer = null, isHost = 0, conns = new Array(), hConn = null, myId = '', mode = 1, bSeq = 0;
+  let ps = {}, bs = new Array(), txs = new Array(), run = 0, lt = 0, bS = 0, rS = 0, bM = 0, rM = 0, lock = 0, am = 3, lc = 0, ht = 0, rot = 0;
 
-  const bush = [
+  const bush = new Array(
     {x: 0, y: 0, w: T * 7, h: T * 2},
     {x: MW - T * 7, y: 0, w: T * 7, h: T * 2},
     {x: 0, y: MH - T * 2, w: T * 7, h: T * 2},
     {x: MW - T * 7, y: MH - T * 2, w: T * 7, h: T * 2}
-  ];
+  );
 
-  const st = [];
+  const st = new Array();
   for (let i = 0; i < 55; i++) {
     st.push({x: (i * 97) % MW, y: (i * 151) % MH, w: 8 + (i % 4) * 5, h: 5 + (i % 3) * 4, a: (i % 6) * 0.5});
   }
@@ -97,7 +97,7 @@
   }
 
   function host(md) {
-    isHost = 1; mode = md; ps = {}; bs = []; txs = [];
+    isHost = 1; mode = md; ps = {}; bs = new Array(); txs = new Array();
     bS = 0; rS = 0; bM = 0; rM = 0; lock = 0; am = 3;
     document.getElementById('bM').textContent = 0;
     document.getElementById('rM').textContent = 0;
@@ -151,7 +151,7 @@
     if (typeof Peer === 'undefined') return alert('通信準備中です。2秒後にもう一度押してください');
     const kw = document.getElementById('rid').value.trim();
     if (!kw) return alert('合言葉を入力してください');
-    isHost = 0; ps = {}; bs = []; txs = [];
+    isHost = 0; ps = {}; bs = new Array(); txs = new Array();
     bS = 0; rS = 0; bM = 0; rM = 0; lock = 0; am = 3;
     document.getElementById('bb').style.display = 'none';
     peer = new Peer();
@@ -222,7 +222,7 @@
       txs.push({x: p.x, y: p.y - 22, s: '-' + d.dmg, c: '#ffbe0b', l: 0.8});
       if (d.tid === myId) lc = performance.now() / 1000;
     }
-    if (d.type === 'rst') { ps = d.ps; bs = []; am = 3; lock = 0; }
+    if (d.type === 'rst') { ps = d.ps; bs = new Array(); am = 3; lock = 0; }
   }
 
   function bn(t, ms, cb) {
@@ -235,6 +235,3 @@
     }, ms);
   }
 
-  function tS(rx, ry, id) {
-    const p = mp(rx, ry);
-    if (p.x < c.width / 2 && !L.on) {
