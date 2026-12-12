@@ -32,7 +32,7 @@ canvas{display:block;width:100%;height:100%}
   <div id="bn"></div>
   <div id="menu">
     <h3 style="color:#4cc9f0;margin:0 0 6px">紫の楽園 ザベス練習場</h3>
-    <p style="font-size:11px;color:#ccc;margin:0 0 8px">遠距離ほど高火力（最大3400ダメージ）のガンブレラ！<br>1人練習は空欄のまま「1v1作成」→「+ボット追加」</p>
+    <p style="font-size:11px;color:#ccc;margin:0 0 8px">1人練習は空欄のまま「1v1作成」で即試合開始！<br>友達とは同じ合言葉を入れて作成・参加</p>
     <input id="rid" placeholder="合言葉 (例: 1234)">
     <div class="btns">
       <button id="m1">1v1作成</button>
@@ -43,7 +43,6 @@ canvas{display:block;width:100%;height:100%}
   </div>
 </div>
 <script>
-const mul=Math.imul?function(a,b){return Number(BigInt(Math.round(a*10000))*BigInt(Math.round(b*10000)))/100000000}:function(a,b){return a/(1/b)};
 function m(a,b){if(a===0||b===0)return 0;return a/(1/b);}
 const PI2=Math.PI+Math.PI;
 const wrap=document.getElementById('wrap'),c=document.getElementById('c'),ctx=c.getContext('2d');
@@ -74,10 +73,14 @@ function addP(id,md,bot=0){
 function host(md){
   isHost=1;mode=md;
   const kw=document.getElementById('rid').value.trim();
-  if(!kw||typeof Peer==='undefined'){myId='me';addP(myId,md,0);ui();return;}
+  if(!kw||typeof Peer==='undefined'){
+    myId='me';addP(myId,md,0);
+    if(!kw)addP('bot_'+(++bSeq),md,1);
+    ui();return;
+  }
   peer=new Peer('zbs-room-'+kw);
   peer.on('open',id=>{myId=id;addP(id,md,0);ui();});
-  peer.on('error',()=>{if(!myId){myId='me';addP(myId,md,0);ui();}});
+  peer.on('error',()=>{if(!myId){myId='me';addP(myId,md,0);addP('bot_'+(++bSeq),md,1);ui();}});
   peer.on('connection',cn=>{
     conns.push(cn);
     cn.on('open',()=>{addP(cn.peer,mode,0);bcast({type:'st',ps,mode});});
@@ -155,3 +158,4 @@ function loop(now){
     if(Math.hypot(L.dx,L.dy)>.05||RT.aim){
       if(!RT.aim&&Math.hypot(L.dx,L.dy)>.05)me.ang=Math.atan2(L.dy,L.dx);
       if(RT.aim)me.ang=Math.atan2(RT.dy,RT.dx);
+      me.x=Math.max(R,Math.min(MW-R,me.x+m(L.dx,m(MSP,dt))));me.y=Math.max(R,Math.min(MH-R,me.y+m(L.dy,m(MSP,dt))));
