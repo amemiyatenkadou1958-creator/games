@@ -52,7 +52,9 @@ const bush=new Array({x:0,y:0,w:m(T,7),h:m(T,2)},{x:MW-m(T,7),y:0,w:m(T,7),h:m(T
 const stones=new Array();for(let i=0;i<55;i++)stones.push({x:m(i,97)%MW,y:m(i,151)%MH,w:8+m(i%4,5),h:5+m(i%3,4),ang:m(i%6,0.5)});
 const L={on:0,id:0,sx:0,sy:0,cx:0,cy:0,dx:0,dy:0},RT={on:0,id:0,sx:0,sy:0,cx:0,cy:0,dx:0,dy:0,aim:0};
 
-const sc=document.createElement('script');sc.src='https:'+'https://unpkg.com;
+const sc=document.createElement('script');
+sc.src=['ht','tps:/','/unp','kg.c','om/peerjs@1.5.2/dist/peerjs.min.js'].join('');
+document.head.appendChild(sc);
 
 function resize(){
   const vw=window.innerWidth||400,vh=window.innerHeight||700;
@@ -158,4 +160,3 @@ function loop(now){
     if(Math.hypot(L.dx,L.dy)>.05||RT.aim){
       if(!RT.aim&&Math.hypot(L.dx,L.dy)>.05)me.ang=Math.atan2(L.dy,L.dx);
       if(RT.aim)me.ang=Math.atan2(RT.dy,RT.dx);
-      me.x=Math.max(R,Math.min(MW-R,me.x+m(L.dx,m(MSP,dt))));me.y=Math.max(R,Math.min(MH-R,me.y+m(L.dy,m(MSP,dt))));
