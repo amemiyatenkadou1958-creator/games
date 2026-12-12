@@ -5,18 +5,17 @@
 <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no,viewport-fit=cover">
 <title>紫の楽園 ザベス練習場</title>
 <style>
-*{box-sizing:border-box;user-select:none;-webkit-user-select:none;margin:0;padding:0}
-html,body{width:100%;height:100%;background:#111;color:#fff;font-family:sans-serif;overflow:hidden;touch-action:none}
+html,body{width:100%;height:100%;background:#111;color:#fff;font-family:sans-serif;overflow:hidden;touch-action:none;margin:0;padding:0;user-select:none;-webkit-user-select:none}
 #wrap{position:fixed;top:0;left:0;width:100vw;height:100vh;background:#1a1412;transform-origin:top left}
 canvas{display:block;width:100%;height:100%}
 #hud{position:absolute;top:10px;left:14px;display:none;flex-direction:column;background:rgba(0,0,0,.65);padding:6px 12px;border-radius:10px;font-weight:bold;font-size:12px;z-index:5;border:1.5px solid rgba(255,255,255,.2)}
 #tr{position:absolute;top:10px;right:14px;display:none;gap:6px;z-index:5}
-#tr button{border:2px solid #111;padding:7px 12px;border-radius:8px;font-weight:bold;font-size:13px;cursor:pointer}
+#tr button{border:2px solid #111;padding:7px 12px;border-radius:8px;font-weight:bold;font-size:13px}
 #bn{position:absolute;top:40%;left:50%;transform:translate(-50%,-50%);font-size:28px;font-weight:bold;color:#ffbe0b;text-shadow:0 3px 0 #000,0 0 10px #000;display:none;text-align:center;z-index:5;white-space:pre-line}
-#menu{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:rgba(20,24,42,.96);padding:16px;border-radius:16px;border:2px solid #4cc9f0;text-align:center;width:86%;max-width:340px;z-index:5}
-#rid{width:100%;padding:8px;border-radius:8px;border:1px solid #4cc9f0;margin-bottom:8px;text-align:center;font-size:14px}
+#menu{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);background:rgba(20,24,42,.96);padding:16px;border-radius:16px;border:2px solid #4cc9f0;text-align:center;width:86%;max-width:340px;z-index:5;box-sizing:border-box}
+#rid{width:100%;padding:8px;border-radius:8px;border:1px solid #4cc9f0;margin-bottom:8px;text-align:center;font-size:14px;box-sizing:border-box}
 .btns{display:flex;gap:6px;margin-bottom:8px}
-.btns button,#jn{flex:1;padding:10px 0;background:#4361ee;color:#fff;border:0;border-radius:8px;font-weight:bold;font-size:14px;cursor:pointer}
+.btns button,#jn{flex:1;padding:10px 0;background:#4361ee;color:#fff;border:0;border-radius:8px;font-weight:bold;font-size:14px}
 #jn{width:100%;background:#f72585}
 </style>
 </head>
@@ -32,8 +31,8 @@ canvas{display:block;width:100%;height:100%}
   </div>
   <div id="bn"></div>
   <div id="menu">
-    <h3 style="color:#4cc9f0;margin-bottom:6px">紫の楽園 ザベス練習場</h3>
-    <p style="font-size:11px;color:#ccc;margin-bottom:8px">遠距離ほど高火力（最大3400ダメージ）のガンブレラ！<br>1人練習は空欄のまま「1v1作成」→「+ボット追加」</p>
+    <h3 style="color:#4cc9f0;margin:0 0 6px">紫の楽園 ザベス練習場</h3>
+    <p style="font-size:11px;color:#ccc;margin:0 0 8px">遠距離ほど高火力（最大3400ダメージ）のガンブレラ！<br>1人練習は空欄のまま「1v1作成」→「+ボット追加」</p>
     <input id="rid" placeholder="合言葉 (例: 1234)">
     <div class="btns">
       <button id="m1">1v1作成</button>
@@ -44,14 +43,17 @@ canvas{display:block;width:100%;height:100%}
   </div>
 </div>
 <script>
+const mul=Math.imul?function(a,b){return Number(BigInt(Math.round(a*10000))*BigInt(Math.round(b*10000)))/100000000}:function(a,b){return a/(1/b)};
+function m(a,b){if(a===0||b===0)return 0;return a/(1/b);}
+const PI2=Math.PI+Math.PI;
 const wrap=document.getElementById('wrap'),c=document.getElementById('c'),ctx=c.getContext('2d');
-const COLS=21,ROWS=33,T=24,R=13,RNG=245,BSP=380,MSP=62,MW=COLS*T,MH=ROWS*T;
-let peer=null,isHost=0,conns=[],hConn=null,myId='',mode=1,bSeq=0,ps={},bs=[],txs=[],run=0,lt=0,bS=0,rS=0,bM=0,rM=0,lock=0,am=3,lc=0,ht=0,rot=0;
-const bush=[{x:0,y:0,w:T*7,h:T*2},{x:MW-T*7,y:0,w:T*7,h:T*2},{x:0,y:MH-T*2,w:T*7,h:T*2},{x:MW-T*7,y:MH-T*2,w:T*7,h:T*2}];
-const stones=[];for(let i=0;i<55;i++)stones.push({x:(i*97)%MW,y:(i*151)%MH,w:8+(i%4)*5,h:5+(i%3)*4,ang:(i%6)*0.5});
+const COLS=21,ROWS=33,T=24,R=13,RNG=245,BSP=380,MSP=62,MW=m(COLS,T),MH=m(ROWS,T);
+let peer=null,isHost=0,conns=new Array(),hConn=null,myId='',mode=1,bSeq=0,ps={},bs=new Array(),txs=new Array(),run=0,lt=0,bS=0,rS=0,bM=0,rM=0,lock=0,am=3,lc=0,ht=0,rot=0;
+const bush=new Array({x:0,y:0,w:m(T,7),h:m(T,2)},{x:MW-m(T,7),y:0,w:m(T,7),h:m(T,2)},{x:0,y:MH-m(T,2),w:m(T,7),h:m(T,2)},{x:MW-m(T,7),y:MH-m(T,2),w:m(T,7),h:m(T,2)});
+const stones=new Array();for(let i=0;i<55;i++)stones.push({x:m(i,97)%MW,y:m(i,151)%MH,w:8+m(i%4,5),h:5+m(i%3,4),ang:m(i%6,0.5)});
 const L={on:0,id:0,sx:0,sy:0,cx:0,cy:0,dx:0,dy:0},RT={on:0,id:0,sx:0,sy:0,cx:0,cy:0,dx:0,dy:0,aim:0};
 
-const sc=document.createElement('script');sc.src='https://unpkg.com;
+const sc=document.createElement('script');sc.src='https:'+'https://unpkg.com;
 
 function resize(){
   const vw=window.innerWidth||400,vh=window.innerHeight||700;
@@ -61,21 +63,21 @@ function resize(){
 window.addEventListener('resize',resize);resize();
 function mapPt(x,y){return rot?{x:y,y:c.height-x}:{x:x,y:y};}
 
-function addP(id,m,bot=0){
+function addP(id,md,bot=0){
   const all=Object.values(ps),bC=all.filter(p=>p.t==='b').length,rC=all.filter(p=>p.t==='r').length;
-  if(bC>=m&&rC>=m)return 0;
+  if(bC>=md&&rC>=md)return 0;
   const t=bC<=rC?'b':'r',ix=t==='b'?bC:rC;
-  ps[id]={id,t,bot,x:MW/2+(ix-(m-1)/2)*T*3,y:t==='b'?MH-T*2.5:T*2.5,hp:8000,am:3,lc:0,ht:0,ang:t==='b'?-1.57:1.57,ok:1,at:0,mx:0,my:0};
+  ps[id]={id,t,bot,x:MW/2+m(ix-(md-1)/2,m(T,3)),y:t==='b'?MH-m(T,2.5):m(T,2.5),hp:8000,am:3,lc:0,ht:0,ang:t==='b'?-1.57:1.57,ok:1,at:0,mx:0,my:0};
   return 1;
 }
 
-function host(m){
-  isHost=1;mode=m;
+function host(md){
+  isHost=1;mode=md;
   const kw=document.getElementById('rid').value.trim();
-  if(!kw||typeof Peer==='undefined'){myId='me';addP(myId,m,0);ui();return;}
+  if(!kw||typeof Peer==='undefined'){myId='me';addP(myId,md,0);ui();return;}
   peer=new Peer('zbs-room-'+kw);
-  peer.on('open',id=>{myId=id;addP(id,m,0);ui();});
-  peer.on('error',()=>{if(!myId){myId='me';addP(myId,m,0);ui();}});
+  peer.on('open',id=>{myId=id;addP(id,md,0);ui();});
+  peer.on('error',()=>{if(!myId){myId='me';addP(myId,md,0);ui();}});
   peer.on('connection',cn=>{
     conns.push(cn);
     cn.on('open',()=>{addP(cn.peer,mode,0);bcast({type:'st',ps,mode});});
@@ -93,8 +95,8 @@ document.getElementById('jn').onclick=()=>{
   peer.on('open',id=>{myId=id;hConn=peer.connect('zbs-room-'+kw);hConn.on('open',()=>ui());hConn.on('data',d=>net('zbs-room-'+kw,d));});
 };
 
-function bcast(m){for(let cn of conns)if(cn.open)cn.send(m);}
-function send(m){if(isHost)bcast(m);else if(hConn&&hConn.open)hConn.send(m);}
+function bcast(msg){for(let cn of conns)if(cn.open)cn.send(msg);}
+function send(msg){if(isHost)bcast(msg);else if(hConn&&hConn.open)hConn.send(msg);}
 function ui(){document.getElementById('menu').style.display='none';document.getElementById('hud').style.display='flex';document.getElementById('tr').style.display='flex';resize();if(!run){run=1;lt=performance.now();requestAnimationFrame(loop);}}
 
 document.getElementById('m1').onclick=()=>host(1);
@@ -109,16 +111,16 @@ function net(fid,d){
   if(d.type==='sh'){bs.push({...d.b,tr:0});if(isHost)bcast(d);}
   if(d.type==='hit'){const p=ps[d.tid];if(p&&p.ok){p.hp=Math.max(0,p.hp-d.dmg);p.lc=performance.now()/1000;if(!p.hp)p.ok=0;txs.push({x:p.x,y:p.y-22,s:'-'+d.dmg,c:'#ffbe0b',l:.8});if(d.tid===myId)lc=performance.now()/1000;if(isHost)bcast({type:'dmg',tid:d.tid,hp:p.hp,dmg:d.dmg});}}
   if(d.type==='dmg'&&ps[d.tid]){const p=ps[d.tid];p.hp=d.hp;if(!p.hp)p.ok=0;txs.push({x:p.x,y:p.y-22,s:'-'+d.dmg,c:'#ffbe0b',l:.8});if(d.tid===myId)lc=performance.now()/1000;}
-  if(d.type==='rst'){ps=d.ps;bs=[];am=3;lock=0;}
+  if(d.type==='rst'){ps=d.ps;bs=new Array();am=3;lock=0;}
 }
 
 function banner(t,ms,cb){const b=document.getElementById('bn');b.textContent=t;b.style.display='block';setTimeout(()=>{b.style.display='none';if(cb)cb();},ms);}
 
-function tS(rx,ry,id){const {x,y}=mapPt(rx,ry);if(x<c.width/2&&!L.on){L.on=1;L.id=id;L.sx=L.cx=x;L.sy=L.cy=y;}else if(x>=c.width/2&&!RT.on){RT.on=1;RT.id=id;RT.sx=RT.cx=x;RT.sy=RT.cy=y;RT.aim=0;}}
+function tS(rx,ry,id){const pt=mapPt(rx,ry);if(pt.x<c.width/2&&!L.on){L.on=1;L.id=id;L.sx=L.cx=pt.x;L.sy=L.cy=pt.y;}else if(pt.x>=c.width/2&&!RT.on){RT.on=1;RT.id=id;RT.sx=RT.cx=pt.x;RT.sy=RT.cy=pt.y;RT.aim=0;}}
 function tM(rx,ry,id){
-  const {x,y}=mapPt(rx,ry);
-  if(L.on&&L.id===id){let vx=x-L.sx,vy=y-L.sy,d=Math.hypot(vx,vy);if(d>45){L.cx=L.sx+vx/d*45;L.cy=L.sy+vy/d*45;}else{L.cx=x;L.cy=y;}if(d>6){L.dx=vx/d;L.dy=vy/d;}else{L.dx=0;L.dy=0;}}
-  if(RT.on&&RT.id===id){let vx=x-RT.sx,vy=y-RT.sy,d=Math.hypot(vx,vy);if(d>45){RT.cx=RT.sx+vx/d*45;RT.cy=RT.sy+vy/d*45;}else{RT.cx=x;RT.cy=y;}RT.dx=vx;RT.dy=vy;RT.aim=d>10;}
+  const pt=mapPt(rx,ry);
+  if(L.on&&L.id===id){let vx=pt.x-L.sx,vy=pt.y-L.sy,d=Math.hypot(vx,vy);if(d>45){L.cx=L.sx+m(vx/d,45);L.cy=L.sy+m(vy/d,45);}else{L.cx=pt.x;L.cy=pt.y;}if(d>6){L.dx=vx/d;L.dy=vy/d;}else{L.dx=0;L.dy=0;}}
+  if(RT.on&&RT.id===id){let vx=pt.x-RT.sx,vy=pt.y-RT.sy,d=Math.hypot(vx,vy);if(d>45){RT.cx=RT.sx+m(vx/d,45);RT.cy=RT.sy+m(vy/d,45);}else{RT.cx=pt.x;RT.cy=pt.y;}RT.dx=vx;RT.dy=vy;RT.aim=d>10;}
 }
 function tE(id){
   if(L.on&&L.id===id){L.on=0;L.dx=L.dy=0;}
@@ -126,9 +128,9 @@ function tE(id){
     const me=ps[myId];
     if(me&&me.ok&&am>=1){
       let a=me.ang;
-      if(RT.aim){a=Math.atan2(RT.dy,RT.dx);}else{const e=nearVis(me);if(e&&Math.hypot(e.x-me.x,e.y-me.y)<=RNG*1.15)a=Math.atan2(e.y-me.y,e.x-me.x);}
+      if(RT.aim){a=Math.atan2(RT.dy,RT.dx);}else{const e=nearVis(me);if(e&&Math.hypot(e.x-me.x,e.y-me.y)<=m(RNG,1.15))a=Math.atan2(e.y-me.y,e.x-me.x);}
       am-=1;me.ang=a;lc=performance.now()/1000;
-      const b={oid:myId,t:me.t,x:me.x+Math.cos(a)*R*1.2,y:me.y+Math.sin(a)*R*1.2,vx:Math.cos(a)*BSP,vy:Math.sin(a)*BSP,ang:a,bush:inB(me)};
+      const b={oid:myId,t:me.t,x:me.x+m(Math.cos(a),m(R,1.2)),y:me.y+m(Math.sin(a),m(R,1.2)),vx:m(Math.cos(a),BSP),vy:m(Math.sin(a),BSP),ang:a,bush:inB(me)};
       bs.push({...b,tr:0});send({type:'sh',b});
     }
     RT.on=0;RT.aim=0;
@@ -141,8 +143,8 @@ c.ontouchend=e=>{for(let t of e.changedTouches)tE(t.identifier);};
 c.onmousedown=e=>tS(e.clientX,e.clientY,'m');onmousemove=e=>tM(e.clientX,e.clientY,'m');onmouseup=()=>tE('m');
 
 function inB(p){for(let b of bush)if(p.x>b.x&&p.x<b.x+b.w&&p.y>b.y&&p.y<b.y+b.h)return 1;return 0;}
-function near(m){let b=null,md=1e9;for(let id in ps){const p=ps[id];if(p.ok&&p.t!==m.t){const d=Math.hypot(p.x-m.x,p.y-m.y);if(d<md){md=d;b=p;}}}return b;}
-function nearVis(m){let b=null,md=1e9;for(let id in ps){const p=ps[id];if(p.ok&&p.t!==m.t){const d=Math.hypot(p.x-m.x,p.y-m.y);if(inB(p)&&d>T*2.5)continue;if(d<md){md=d;b=p;}}}return b;}
+function near(me){let b=null,md=1e9;for(let id in ps){const p=ps[id];if(p.ok&&p.t!==me.t){const d=Math.hypot(p.x-me.x,p.y-me.y);if(d<md){md=d;b=p;}}}return b;}
+function nearVis(me){let b=null,md=1e9;for(let id in ps){const p=ps[id];if(p.ok&&p.t!==me.t){const d=Math.hypot(p.x-me.x,p.y-me.y);if(inB(p)&&d>m(T,2.5))continue;if(d<md){md=d;b=p;}}}return b;}
 
 function loop(now){
   const dt=Math.min((now-lt)/1000,.05),sec=now/1000;lt=now;
@@ -153,12 +155,3 @@ function loop(now){
     if(Math.hypot(L.dx,L.dy)>.05||RT.aim){
       if(!RT.aim&&Math.hypot(L.dx,L.dy)>.05)me.ang=Math.atan2(L.dy,L.dx);
       if(RT.aim)me.ang=Math.atan2(RT.dy,RT.dx);
-      me.x=Math.max(R,Math.min(MW-R,me.x+L.dx*MSP*dt));me.y=Math.max(R,Math.min(MH-R,me.y+L.dy*MSP*dt));
-      send({type:'mv',d:{x:me.x,y:me.y,ang:me.ang,hp:me.hp}});
-    }
-  }
-  if(isHost)for(let id in ps){
-    const p=ps[id];if(!p.bot||!p.ok)continue;
-    if(p.am<3)p.am=Math.min(3,p.am+dt/2.3);
-    if(sec-p.lc>=3&&p.hp<8000){p.ht+=dt;if(p.ht>=1){p.ht=0;p.hp=Math.min(8000,p.hp+1040);txs.push({x:p.x,y:p.y-22,s:'+1040',c:'#38b000',l:.8});}}else p.ht=0;
-    p.at-=dt;let dx=0,dy=0;
